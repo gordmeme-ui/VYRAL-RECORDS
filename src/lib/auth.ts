@@ -3,10 +3,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "./db";
 
 const COOKIE = "vyral_session";
-const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || process.env.ADMIN_EMAIL || "Gordmax177@gmail.com")
-  .split(",")
-  .map((e) => e.trim().toLowerCase())
-  .filter(Boolean);
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "Gordmax177@gmail.com").toLowerCase();
 
 export async function hashPassword(pw: string) {
   return bcrypt.hash(pw, 10);
@@ -35,7 +32,7 @@ export async function getCurrentUser() {
 }
 
 export function isAdminEmail(email: string) {
-  return ADMIN_EMAILS.includes(email.toLowerCase());
+  return email.toLowerCase() === ADMIN_EMAIL;
 }
 
 export async function requireAdmin() {
