@@ -40,6 +40,9 @@ export default function StatusChecker() {
           <div>Артист: {data.artistName}</div>
           <div>Трек: {data.trackTitle}</div>
           <div>Жанр: {data.genre}</div>
+          {data.releaseDate && <div>Дата релиза: {new Date(data.releaseDate).toLocaleDateString("ru-RU")}</div>}
+          {data.spotifyUrl && <div>Spotify: <a href={data.spotifyUrl} target="_blank" className="text-accent hover:underline">открыть</a></div>}
+          <div>Explicit (маты): {data.explicit ? "Да" : "Нет"}</div>
           <div>
             Статус:{" "}
             <span className={`status-badge status-${data.status === "pending" ? "pending" : data.status === "approved" ? "approved" : data.status === "revision" ? "revision" : "rejected"}`}>

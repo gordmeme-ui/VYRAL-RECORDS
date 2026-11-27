@@ -25,6 +25,9 @@ model Release {
   coverUrl        String
   telegram        String
   email           String
+  spotifyUrl      String?
+  releaseDate     DateTime?
+  explicit        Boolean  @default(false)
   rightsConfirmed Boolean  @default(false)
   status          String   @default("pending")
   moderator       String?

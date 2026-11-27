@@ -20,6 +20,9 @@ export default function ReleaseForm() {
   const [coverUrl, setCoverUrl] = useState("");
   const [telegram, setTelegram] = useState("");
   const [email, setEmail] = useState("");
+  const [spotifyUrl, setSpotifyUrl] = useState("");
+  const [releaseDate, setReleaseDate] = useState("");
+  const [explicit, setExplicit] = useState(false);
   const [rights, setRights] = useState(false);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{ publicId: string } | null>(null);
@@ -54,6 +57,9 @@ export default function ReleaseForm() {
           coverUrl: up.coverUrl,
           telegram,
           email,
+          spotifyUrl,
+          releaseDate,
+          explicit,
           rightsConfirmed: rights,
         }),
       });
@@ -131,6 +137,22 @@ export default function ReleaseForm() {
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className="w-full px-3 py-2" placeholder="artist@mail.com" />
         </div>
       </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <div>
+          <label className="mb-1 block text-sm text-muted">Ссылка на артиста в Spotify (опц.)</label>
+          <input value={spotifyUrl} onChange={(e) => setSpotifyUrl(e.target.value)} className="w-full px-3 py-2 text-sm" placeholder="https://open.spotify.com/artist/..." />
+        </div>
+        <div>
+          <label className="mb-1 block text-sm text-muted">Желаемая дата релиза (опц.)</label>
+          <input type="date" value={releaseDate} onChange={(e) => setReleaseDate(e.target.value)} className="w-full px-3 py-2 text-sm" />
+        </div>
+      </div>
+
+      <label className="flex items-start gap-2 text-sm text-muted">
+        <input type="checkbox" checked={explicit} onChange={(e) => setExplicit(e.target.checked)} className="mt-1" />
+        <span>Трек содержит нецензурную лексику (explicit / маты)</span>
+      </label>
 
       <label className="flex items-start gap-2 text-sm text-muted">
         <input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} className="mt-1" />

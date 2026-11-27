@@ -12,6 +12,9 @@ const createSchema = z.object({
   coverUrl: z.string().min(1),
   telegram: z.string().min(1),
   email: z.string().email(),
+  spotifyUrl: z.string().optional().or(z.literal("")),
+  releaseDate: z.string().optional().or(z.literal("")),
+  explicit: z.boolean().optional().default(false),
   rightsConfirmed: z.boolean().refine((v) => v === true, "Необходимо подтвердить права"),
 });
 
@@ -40,6 +43,9 @@ export async function POST(req: NextRequest) {
         coverUrl: data.coverUrl,
         telegram: data.telegram,
         email: data.email,
+        spotifyUrl: data.spotifyUrl || null,
+        releaseDate: data.releaseDate ? new Date(data.releaseDate) : null,
+        explicit: data.explicit ?? false,
         rightsConfirmed: data.rightsConfirmed,
         status: "pending",
       },

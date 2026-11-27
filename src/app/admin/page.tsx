@@ -222,6 +222,9 @@ export default function AdminPage() {
                 <th className="px-3 py-2 text-left">Артист</th>
                 <th className="px-3 py-2 text-left">Трек</th>
                 <th className="px-3 py-2 text-left">Жанр</th>
+                <th className="px-3 py-2 text-left">Дата релиза</th>
+                <th className="px-3 py-2 text-left">Spotify</th>
+                <th className="px-3 py-2 text-left">Explicit</th>
                 <th className="px-3 py-2 text-left">Статус</th>
                 <th className="px-3 py-2 text-left">Плеер</th>
                 <th className="px-3 py-2 text-left">Файлы</th>
@@ -234,6 +237,15 @@ export default function AdminPage() {
                   <td className="px-3 py-2">{r.artistName}</td>
                   <td className="px-3 py-2">{r.trackTitle}</td>
                   <td className="px-3 py-2 text-muted">{r.genre}</td>
+                  <td className="px-3 py-2 text-muted">{r.releaseDate ? new Date(r.releaseDate).toLocaleDateString("ru-RU") : "—"}</td>
+                  <td className="px-3 py-2">
+                    {r.spotifyUrl ? (
+                      <a href={r.spotifyUrl} target="_blank" rel="noreferrer" className="text-accent hover:underline">Открыть</a>
+                    ) : (
+                      <span className="text-muted">—</span>
+                    )}
+                  </td>
+                  <td className="px-3 py-2">{r.explicit ? "⚠️ Да" : "Нет"}</td>
                   <td className="px-3 py-2">
                     <span className={`status-badge status-${r.status === "pending" ? "pending" : r.status === "approved" ? "approved" : r.status === "revision" ? "revision" : "rejected"}`}>
                       {r.status}
@@ -260,7 +272,7 @@ export default function AdminPage() {
               ))}
               {releases.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-3 py-6 text-center text-muted">Нет заявок</td>
+                  <td colSpan={10} className="px-3 py-6 text-center text-muted">Нет заявок</td>
                 </tr>
               )}
             </tbody>
