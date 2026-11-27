@@ -29,19 +29,19 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Spotify не настроен (SPOTIFY_CLIENT_ID/SECRET)" }, { status: 500 });
   }
   const res = await fetch(
-    `https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=track&limit=10`,
+    `https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=artist&limit=10`,
     { headers: { Authorization: `Bearer ${token}` } }
   );
   if (!res.ok) return NextResponse.json({ error: "Spotify error" }, { status: 502 });
   const j = await res.json();
-  const tracks = (j.tracks?.items || []).map((t: any) => ({
-    id: t.id,
-    name: t.name,
-    artist: t.artists?.map((a: any) => a.name).join(", "),
-    album: t.album?.name,
-    url: t.external_urls?.spotify,
-    preview: t.preview_url,
-    cover: t.album?.images?.[1]?.url || t.album?.images?.[0]?.url,
+  const artists = (j.artists?.items || []).map((a: any) => ({
+    id: a.id,
+    name: a.name,
+    followers: a.followers?.total,
+    genres: (a.genres || []).slice(0, 3).join(", "),
+    url: a.external_urls?.spotify,
+    cover: a.images?.[1]?.url || a.images?.[0]?.url,
+    popularity: a.popularity,
   }));
-  return NextResponse.json({ tracks });
+  return NextResponse.json({ artists });
 }

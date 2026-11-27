@@ -41,7 +41,7 @@ export default function AdminPage() {
     try {
       const res = await fetch(`/api/spotify/search?q=${encodeURIComponent(spQuery.trim())}`);
       const j = await res.json();
-      setSpResults(j.tracks || []);
+      setSpResults(j.artists || []);
     } catch {
       setSpResults([]);
     } finally {
@@ -175,7 +175,7 @@ export default function AdminPage() {
         </div>
 
         <div className="mb-4 glow-border rounded-xl bg-card p-4">
-          <h2 className="text-sm font-bold text-accent">Поиск треков в Spotify</h2>
+          <h2 className="text-sm font-bold text-accent">Поиск артистов в Spotify</h2>
           <div className="mt-2 flex gap-2">
             <input
               value={spQuery}
@@ -203,8 +203,10 @@ export default function AdminPage() {
                   )}
                   <div className="min-w-0">
                     <div className="truncate text-sm font-semibold text-fg">{t.name}</div>
-                    <div className="truncate text-xs text-muted">{t.artist}</div>
-                    <div className="truncate text-xs text-muted">{t.album}</div>
+                    <div className="truncate text-xs text-muted">{t.genres || "—"}</div>
+                    <div className="truncate text-xs text-muted">
+                      {t.followers?.toLocaleString()} подписчиков · популярность {t.popularity}
+                    </div>
                   </div>
                 </a>
               ))}
