@@ -81,11 +81,14 @@ export async function GET(req: NextRequest) {
     ];
   }
 
-  const releases = await prisma.release.findMany({
-    where,
-    orderBy: { createdAt: "desc" },
-    take: 200,
-  });
-
-  return NextResponse.json({ releases });
+  try {
+    const releases = await prisma.release.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      take: 200,
+    });
+    return NextResponse.json({ releases });
+  } catch {
+    return NextResponse.json({ releases: [] });
+  }
 }
