@@ -9,7 +9,7 @@ services:
       - key: NODE_VERSION
         value: 20
       - key: DATABASE_URL
-        value: file:/data/dev.db
+        sync: false
       - key: NEXT_PUBLIC_APP_URL
         sync: false
       - key: TELEGRAM_BOT_TOKEN
@@ -22,10 +22,4 @@ services:
         value: webhook
       - key: UPLOAD_DIR
         value: /data/uploads
-    disks:
-      - name: vyral-db
-        mountPath: /data
-        sizeGB: 1
-      - name: vyral-uploads
-        mountPath: /opt/render/project/src/public/uploads
-        sizeGB: 1
+    # Без дисков: БД — Neon (Postgres), загрузки — ephemeral (теряются при рестарте)
