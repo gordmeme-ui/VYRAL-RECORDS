@@ -9,6 +9,9 @@ type Release = {
   genre: string;
   audioUrl: string;
   coverUrl: string;
+  spotifyUrl?: string;
+  releaseDate?: string;
+  explicit?: boolean;
   telegram: string;
   email: string;
   status: string;
