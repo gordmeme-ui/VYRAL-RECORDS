@@ -16,10 +16,8 @@ services:
         sync: false
       - key: TELEGRAM_MOD_CHAT_ID
         sync: false
-      - key: ADMIN_PASSWORD
+      - key: ADMIN_EMAILS
         sync: false
       - key: BOT_MODE
         value: webhook
-      - key: UPLOAD_DIR
-        value: /data/uploads
     # Без дисков: БД — Neon (Postgres), загрузки — ephemeral (теряются при рестарте)
