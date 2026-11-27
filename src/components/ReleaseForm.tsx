@@ -8,6 +8,7 @@ const GENRES = [
   "Aggressive Phonk",
   "Chill Phonk",
   "Funk Automotivo",
+  "Другой жанр",
 ];
 
 export default function ReleaseForm() {

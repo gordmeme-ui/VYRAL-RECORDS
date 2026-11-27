@@ -19,7 +19,7 @@ type Release = {
 };
 
 const STATUSES = ["", "pending", "approved", "revision", "rejected_ap", "rejected_format"];
-const GENRES = ["", "Brazilian Funk", "Montagem", "Drift Phonk", "Aggressive Phonk", "Chill Phonk", "Funk Automotivo"];
+const GENRES = ["", "Brazilian Funk", "Montagem", "Drift Phonk", "Aggressive Phonk", "Chill Phonk", "Funk Automotivo", "Другой жанр"];
 
 export default function AdminPage() {
   const [user, setUser] = useState<{ id: string; email: string; role: string } | null>(null);
