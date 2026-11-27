@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { notifyModerators } from "@/lib/telegram";
+import { getCurrentUser, isAdminEmail } from "@/lib/auth";
 import { z } from "zod";
 
 const createSchema = z.object({
@@ -54,8 +55,8 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
-  const cookie = req.cookies.get("vyral_admin")?.value;
-  if (cookie !== process.env.ADMIN_PASSWORD) {
+  const user = await getCurrentUser();
+  if (!user || !isAdminEmail(user.email)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { searchParams } = new URL(req.url);

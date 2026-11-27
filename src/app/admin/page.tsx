@@ -22,43 +22,61 @@ const STATUSES = ["", "pending", "approved", "revision", "rejected_ap", "rejecte
 const GENRES = ["", "Brazilian Funk", "Montagem", "Drift Phonk", "Aggressive Phonk", "Chill Phonk", "Funk Automotivo"];
 
 export default function AdminPage() {
+  const [user, setUser] = useState<{ id: string; email: string; role: string } | null>(null);
   const [authed, setAuthed] = useState<boolean | null>(null);
+  const [mode, setMode] = useState<"login" | "register">("login");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loginErr, setLoginErr] = useState("");
+  const [formErr, setFormErr] = useState("");
   const [releases, setReleases] = useState<Release[]>([]);
   const [statusFilter, setStatusFilter] = useState("");
   const [genreFilter, setGenreFilter] = useState("");
-  const [playing, setPlaying] = useState<string | null>(null);
 
-  async function load() {
+  async function loadMe() {
+    const res = await fetch("/api/auth/me");
+    const j = await res.json();
+    if (j.user && j.user.email.toLowerCase() === "gordmax177@gmail.com") {
+      setUser(j.user);
+      setAuthed(true);
+      loadReleases();
+    } else {
+      setUser(j.user);
+      setAuthed(false);
+    }
+  }
+
+  async function loadReleases() {
     const params = new URLSearchParams();
     if (statusFilter) params.set("status", statusFilter);
     if (genreFilter) params.set("genre", genreFilter);
     const res = await fetch(`/api/releases?${params.toString()}`);
-    if (res.status === 401) { setAuthed(false); return; }
+    if (!res.ok) { setAuthed(false); return; }
     const j = await res.json();
     setReleases(j.releases || []);
-    setAuthed(true);
   }
 
-  useEffect(() => { load(); }, [statusFilter, genreFilter]);
+  useEffect(() => { loadMe(); }, []);
+  useEffect(() => { if (authed) loadReleases(); }, [statusFilter, genreFilter, authed]);
 
-  async function login(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setLoginErr("");
-    const res = await fetch("/api/admin/login", {
+    setFormErr("");
+    const url = mode === "login" ? "/api/auth/login" : "/api/auth/register";
+    const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ email, password }),
     });
-    if (!res.ok) { setLoginErr("Неверный пароль"); return; }
-    setAuthed(true);
-    load();
+    const j = await res.json();
+    if (!res.ok) { setFormErr(j.error || "Ошибка"); return; }
+    loadMe();
   }
 
   async function logout() {
-    await fetch("/api/admin/login", { method: "DELETE" });
+    await fetch("/api/auth/logout", { method: "POST" });
+    setUser(null);
     setAuthed(false);
+    setReleases([]);
   }
 
   if (authed === null) return <div className="p-10 text-muted">Загрузка...</div>;
@@ -66,18 +84,43 @@ export default function AdminPage() {
   if (!authed) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-bg px-4">
-        <form onSubmit={login} className="glow-border w-full max-w-sm rounded-2xl bg-card p-6">
+        <form onSubmit={submit} className="glow-border w-full max-w-sm rounded-2xl bg-card p-6">
           <h1 className="text-2xl font-bold text-accent">VYRAL Admin</h1>
-          <p className="mt-1 text-sm text-muted">Вход по паролю</p>
+          <p className="mt-1 text-sm text-muted">
+            {mode === "login" ? "Вход" : "Регистрация"} · только Gordmax177@gmail.com
+          </p>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="mt-4 w-full px-3 py-2"
+            placeholder="Email"
+            required
+          />
           <input
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-4 w-full px-3 py-2"
-            placeholder="Пароль"
+            className="mt-2 w-full px-3 py-2"
+            placeholder="Пароль (мин. 6)"
+            required
           />
-          {loginErr && <p className="mt-2 text-sm text-red-300">{loginErr}</p>}
-          <button type="submit" className="btn-primary mt-4 w-full py-2">Войти</button>
+          {formErr && <p className="mt-2 text-sm text-red-300">{formErr}</p>}
+          <button type="submit" className="btn-primary mt-4 w-full py-2">
+            {mode === "login" ? "Войти" : "Зарегистрироваться"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode(mode === "login" ? "register" : "login")}
+            className="mt-2 w-full text-sm text-muted hover:text-accent"
+          >
+            {mode === "login" ? "Нет аккаунта? Зарегистрироваться" : "Уже есть аккаунт? Войти"}
+          </button>
+          {user && !authed && (
+            <p className="mt-3 text-xs text-red-300">
+              Аккаунт {user.email} не имеет прав администратора.
+            </p>
+          )}
         </form>
       </div>
     );
@@ -88,9 +131,12 @@ export default function AdminPage() {
       <div className="mx-auto max-w-7xl px-4 py-6">
         <div className="mb-4 flex items-center justify-between">
           <h1 className="text-2xl font-bold text-accent">Админка VYRAL</h1>
-          <button onClick={logout} className="rounded-md border border-[#1f2f23] px-3 py-1 text-sm text-muted hover:text-accent">
-            Выйти
-          </button>
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-muted">{user?.email}</span>
+            <button onClick={logout} className="rounded-md border border-[#1f2f23] px-3 py-1 text-sm text-muted hover:text-accent">
+              Выйти
+            </button>
+          </div>
         </div>
 
         <div className="mb-4 flex flex-wrap gap-2">
