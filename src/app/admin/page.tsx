@@ -31,6 +31,23 @@ export default function AdminPage() {
   const [releases, setReleases] = useState<Release[]>([]);
   const [statusFilter, setStatusFilter] = useState("");
   const [genreFilter, setGenreFilter] = useState("");
+  const [spQuery, setSpQuery] = useState("");
+  const [spResults, setSpResults] = useState<any[]>([]);
+  const [spLoading, setSpLoading] = useState(false);
+
+  async function searchSpotify() {
+    if (!spQuery.trim()) return;
+    setSpLoading(true);
+    try {
+      const res = await fetch(`/api/spotify/search?q=${encodeURIComponent(spQuery.trim())}`);
+      const j = await res.json();
+      setSpResults(j.tracks || []);
+    } catch {
+      setSpResults([]);
+    } finally {
+      setSpLoading(false);
+    }
+  }
 
   async function loadMe() {
     const res = await fetch("/api/auth/me");
@@ -155,6 +172,44 @@ export default function AdminPage() {
             ))}
           </select>
           <span className="ml-auto text-sm text-muted">Всего: {releases.length}</span>
+        </div>
+
+        <div className="mb-4 glow-border rounded-xl bg-card p-4">
+          <h2 className="text-sm font-bold text-accent">Поиск треков в Spotify</h2>
+          <div className="mt-2 flex gap-2">
+            <input
+              value={spQuery}
+              onChange={(e) => setSpQuery(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && searchSpotify()}
+              className="flex-1 px-3 py-2 text-sm"
+              placeholder="Артист или название трека"
+            />
+            <button onClick={searchSpotify} disabled={spLoading} className="btn-primary px-4 py-2 text-sm">
+              {spLoading ? "..." : "Искать"}
+            </button>
+          </div>
+          {spResults.length > 0 && (
+            <div className="mt-3 grid gap-2 md:grid-cols-2">
+              {spResults.map((t) => (
+                <a
+                  key={t.id}
+                  href={t.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-3 rounded-lg border border-[#1f2f23] bg-bg2 p-2 hover:border-accent"
+                >
+                  {t.cover && (
+                    <img src={t.cover} alt="" className="h-12 w-12 rounded object-cover" />
+                  )}
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-semibold text-fg">{t.name}</div>
+                    <div className="truncate text-xs text-muted">{t.artist}</div>
+                    <div className="truncate text-xs text-muted">{t.album}</div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="overflow-x-auto rounded-xl border border-[#1f2f23]">
