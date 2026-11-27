@@ -104,7 +104,7 @@ export default function AdminPage() {
         <form onSubmit={submit} className="glow-border w-full max-w-sm rounded-2xl bg-card p-6">
           <h1 className="text-2xl font-bold text-accent">VYRAL Admin</h1>
           <p className="mt-1 text-sm text-muted">
-            {mode === "login" ? "Вход" : "Регистрация"} · только Gordmax177@gmail.com
+            {mode === "login" ? "Вход" : "Регистрация"} · только администраторы
           </p>
           <input
             type="email"
