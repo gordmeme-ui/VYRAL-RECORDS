@@ -9,7 +9,7 @@ services:
       - key: NODE_VERSION
         value: 20
       - key: DATABASE_URL
-        sync: false
+        value: file:./dev.db
       - key: NEXT_PUBLIC_APP_URL
         sync: false
       - key: TELEGRAM_BOT_TOKEN
