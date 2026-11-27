@@ -31,7 +31,11 @@ export async function destroySession() {
 export async function getCurrentUser() {
   const id = cookies().get(COOKIE)?.value;
   if (!id) return null;
-  return prisma.user.findUnique({ where: { id } });
+  try {
+    return await prisma.user.findUnique({ where: { id } });
+  } catch {
+    return null;
+  }
 }
 
 export function isAdminEmail(email: string) {

@@ -12,11 +12,10 @@ export default function Home() {
             <span className="text-accent">VYRAL</span> RECORDS
           </h1>
           <p className="mt-3 text-lg text-muted">
-            Лейбл, принимающий релизы <span className="text-accent2 font-semibold">ТОЛЬКО</span> в стилях{" "}
-            <span className="text-accent">Funk</span> и <span className="text-accent">Phonk</span>.
+            Независимый лейбл, выпускающий треки <span className="text-accent2 font-semibold">в любых жанрах</span>.
           </p>
           <p className="mt-1 text-sm text-muted">
-            Brazilian Funk · Montagem · Drift Phonk · Aggressive Phonk · Chill Phonk · Funk Automotivo
+            Открыт для новых артистов. Отправь релиз — мы рассмотрим.
           </p>
         </section>
 
@@ -30,7 +29,7 @@ export default function Home() {
         </div>
 
         <footer className="mt-12 border-t border-[#1f2f23] pt-6 text-center text-xs text-muted">
-          © VYRAL RECORDS — Phonk & Funk only. Все права защищены.
+          © VYRAL RECORDS — независимый лейбл. Все права защищены.
         </footer>
       </main>
     </div>

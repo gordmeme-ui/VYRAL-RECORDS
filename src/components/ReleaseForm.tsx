@@ -107,7 +107,7 @@ export default function ReleaseForm() {
       </div>
 
       <div>
-        <label className="mb-1 block text-sm text-muted">Жанр (только Funk / Phonk) *</label>
+        <label className="mb-1 block text-sm text-muted">Жанр *</label>
         <select value={genre} onChange={(e) => setGenre(e.target.value)} className="w-full px-3 py-2">
           {GENRES.map((g) => (
             <option key={g} value={g}>{g}</option>
