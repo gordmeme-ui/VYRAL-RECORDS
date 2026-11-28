@@ -22,11 +22,13 @@ export default function ReleaseForm() {
   const [telegram, setTelegram] = useState("");
   const [email, setEmail] = useState("");
   const [spotifyUrl, setSpotifyUrl] = useState("");
+const [spotifyTrackId, setSpotifyTrackId] = useState("");
   const [releaseDate, setReleaseDate] = useState("");
+  const [commission, setCommission] = useState(0);
   const [explicit, setExplicit] = useState(false);
   const [rights, setRights] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<{ publicId: string } | null>(null);
+  const [result, setResult] = useState<{ publicId: string; upc?: string } | null>(null);
   const [error, setError] = useState("");
 
   async function uploadFiles() {
@@ -59,6 +61,8 @@ export default function ReleaseForm() {
           telegram,
           email,
           spotifyUrl,
+          spotifyTrackId,
+          commission,
           releaseDate,
           explicit,
           rightsConfirmed: rights,
@@ -80,8 +84,14 @@ export default function ReleaseForm() {
         <h3 className="text-2xl font-bold text-accent">Заявка отправлена!</h3>
         <p className="mt-2 text-muted">Ваш ID заявки:</p>
         <div className="mt-3 font-mono text-3xl font-black text-accent2">{result.publicId}</div>
+        {result.upc && (
+          <div className="mt-3">
+            <p className="text-muted">UPC релиза:</p>
+            <div className="font-mono text-xl font-bold text-accent2">{result.upc}</div>
+          </div>
+        )}
         <p className="mt-3 text-sm text-muted">
-          Сохраните ID — по нему можно проверить статус на главной странице.
+          Сохраните ID и UPC — по ним можно проверить статус релиза.
         </p>
         <button
           onClick={() => setResult(null)}
@@ -157,8 +167,20 @@ export default function ReleaseForm() {
 
       <label className="flex items-start gap-2 text-sm text-muted">
         <input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} className="mt-1" />
-        <span>Подтверждаю авторские права на трек и очистку всех сэмплов/акапелл. Принимаю оферту VYRAL RECORDS (только Phonk и Funk).</span>
+        <span>Подтверждаю авторские права на трек и очистку всех сэмплов/акапелл. Принимаю оферту VYRAL RECORDS.</span>
       </label>
+
+      <div className="mt-3">
+        <label className="block text-sm text-muted">Комиссия дистрибьютора</label>
+        <input type="number" min={0} max={100} value={commission} onChange={(e) => setCommission(Number(e.target.value))} className="w-full px-3 py-2 text-sm" placeholder="0" />
+        <small className="text-xs text-muted mt-1">Процент комиссии VYRAL RECORDS. По умолчанию 0 — всё артисту.</small>
+      </div>
+
+      <div className="mt-3">
+        <label className="block text-sm text-muted">Spotify Track ID (опц.)</label>
+        <input value={spotifyTrackId} onChange={(e) => setSpotifyTrackId(e.target.value)} className="w-full px-3 py-2 text-sm" placeholder="Spotify Track ID (после публикации)" />
+        <small className="text-xs text-muted mt-1">Оставьте пустым, если ещё не публиковали. Можно увидеть в Spotify for Artists после распределения.</small>
+      </div>
 
       {error && <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</div>}
 

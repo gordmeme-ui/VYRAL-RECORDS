@@ -3,7 +3,7 @@ import "./globals.css";
 import PWARegister from "@/components/PWARegister";
 
 export const metadata: Metadata = {
-  title: "VYRAL RECORDS — Phonk & Funk Label",
+  title: "VYRAL RECORDS — Independent Music Label",
   description: "Независимый лейбл, выпускающий треки в любых жанрах.",
   manifest: "/manifest.json",
   icons: { icon: "/icons/icon-192.png", apple: "/icons/icon-192.png" },

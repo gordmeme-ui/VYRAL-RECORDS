@@ -13,13 +13,29 @@ const createSchema = z.object({
   telegram: z.string().min(1),
   email: z.string().email(),
   spotifyUrl: z.string().optional().or(z.literal("")),
+  spotifyTrackId: z.string().optional().or(z.literal("")),
   releaseDate: z.string().optional().or(z.literal("")),
   explicit: z.boolean().optional().default(false),
   rightsConfirmed: z.boolean().refine((v) => v === true, "Необходимо подтвердить права"),
+  commission: z.number().min(0).max(100).default(0),
+  label: z.string().default("VYRAL RECORDS"),
 });
 
 function genPublicId() {
   return `VR-${Math.floor(100000 + Math.random() * 900000)}`;
+}
+
+function upcCheckDigit(base: string) {
+  const sum = base
+    .split("")
+    .map(Number)
+    .reduce((acc, digit, i) => acc + digit * (i % 2 === 0 ? 3 : 1), 0);
+  return String((10 - (sum % 10)) % 10);
+}
+
+function genUpc() {
+  const base = `0${Math.floor(10000000000 + Math.random() * 89999999999)}`;
+  return `${base}${upcCheckDigit(base)}`;
 }
 
 export async function POST(req: NextRequest) {
@@ -28,14 +44,19 @@ export async function POST(req: NextRequest) {
     const data = createSchema.parse(body);
 
     let publicId = genPublicId();
-    // ensure unique
     while (await prisma.release.findUnique({ where: { publicId } })) {
       publicId = genPublicId();
+    }
+
+    let upc = genUpc();
+    while (await prisma.release.findUnique({ where: { upc } })) {
+      upc = genUpc();
     }
 
     const release = await prisma.release.create({
       data: {
         publicId,
+        upc,
         artistName: data.artistName,
         trackTitle: data.trackTitle,
         genre: data.genre,
@@ -44,17 +65,24 @@ export async function POST(req: NextRequest) {
         telegram: data.telegram,
         email: data.email,
         spotifyUrl: data.spotifyUrl || null,
+        spotifyTrackId: data.spotifyTrackId || null,
         releaseDate: data.releaseDate ? new Date(data.releaseDate) : null,
         explicit: data.explicit ?? false,
         rightsConfirmed: data.rightsConfirmed,
+        commission: data.commission,
+        label: data.label,
         status: "pending",
       },
     });
 
-    // notify moderators async (don't block response)
     notifyModerators(release).catch((e) => console.error("notify failed", e));
 
-    return NextResponse.json({ ok: true, publicId: release.publicId, id: release.id });
+    return NextResponse.json({
+      ok: true,
+      publicId: release.publicId,
+      upc: release.upc,
+      id: release.id,
+    });
   } catch (e: any) {
     return NextResponse.json({ error: e.message || "Bad request" }, { status: 400 });
   }
@@ -78,6 +106,7 @@ export async function GET(req: NextRequest) {
       { artistName: { contains: q } },
       { trackTitle: { contains: q } },
       { publicId: { contains: q } },
+      { upc: { contains: q } },
     ];
   }
 

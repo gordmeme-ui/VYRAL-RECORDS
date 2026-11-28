@@ -4,6 +4,10 @@ import { useEffect, useState } from "react";
 type Release = {
   id: string;
   publicId: string;
+  upc?: string;
+  spotifyTrackId?: string;
+  commission?: number;
+  label?: string;
   artistName: string;
   trackTitle: string;
   genre: string;
@@ -222,6 +226,7 @@ export default function AdminPage() {
             <thead className="bg-card text-muted">
               <tr>
                 <th className="px-3 py-2 text-left">ID</th>
+                <th className="px-3 py-2 text-left">UPC</th>
                 <th className="px-3 py-2 text-left">Артист</th>
                 <th className="px-3 py-2 text-left">Трек</th>
                 <th className="px-3 py-2 text-left">Жанр</th>
@@ -237,13 +242,16 @@ export default function AdminPage() {
               {releases.map((r) => (
                 <tr key={r.id} className="border-t border-[#1f2f23] hover:bg-card/50">
                   <td className="px-3 py-2 font-mono text-accent2">{r.publicId}</td>
+                  <td className="px-3 py-2 font-mono text-muted">{r.upc || "—"}</td>
                   <td className="px-3 py-2">{r.artistName}</td>
                   <td className="px-3 py-2">{r.trackTitle}</td>
                   <td className="px-3 py-2 text-muted">{r.genre}</td>
                   <td className="px-3 py-2 text-muted">{r.releaseDate ? new Date(r.releaseDate).toLocaleDateString("ru-RU") : "—"}</td>
                   <td className="px-3 py-2">
-                    {r.spotifyUrl ? (
-                      <a href={r.spotifyUrl} target="_blank" rel="noreferrer" className="text-accent hover:underline">Открыть</a>
+                    {r.spotifyTrackId ? (
+                      <a href={`https://open.spotify.com/track/${r.spotifyTrackId}`} target="_blank" rel="noreferrer" className="text-accent hover:underline">Трек</a>
+                    ) : r.spotifyUrl ? (
+                      <a href={r.spotifyUrl} target="_blank" rel="noreferrer" className="text-accent hover:underline">Профиль</a>
                     ) : (
                       <span className="text-muted">—</span>
                     )}
@@ -275,7 +283,7 @@ export default function AdminPage() {
               ))}
               {releases.length === 0 && (
                 <tr>
-                  <td colSpan={10} className="px-3 py-6 text-center text-muted">Нет заявок</td>
+                  <td colSpan={11} className="px-3 py-6 text-center text-muted">Нет заявок</td>
                 </tr>
               )}
             </tbody>

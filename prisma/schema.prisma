@@ -26,10 +26,14 @@ model Release {
   telegram        String
   email           String
   spotifyUrl      String?
+  spotifyTrackId String?
+  upc             String? @unique
   releaseDate     DateTime?
   explicit        Boolean  @default(false)
   rightsConfirmed Boolean  @default(false)
-  status          String   @default("pending")
+  commission      Float    @default(0) // процент комиссии дистрибьютора
+  label           String   @default("VYRAL RECORDS")
+  status          String   @default("pending") // pending | approved | paid
   moderator       String?
   moderatedAt     DateTime?
   licenseText     String?

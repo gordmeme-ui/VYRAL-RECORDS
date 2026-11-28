@@ -40,9 +40,25 @@ export default function StatusChecker() {
           <div>Артист: {data.artistName}</div>
           <div>Трек: {data.trackTitle}</div>
           <div>Жанр: {data.genre}</div>
+          {data.upc && <div>UPC: {data.upc}</div>}
           {data.releaseDate && <div>Дата релиза: {new Date(data.releaseDate).toLocaleDateString("ru-RU")}</div>}
-          {data.spotifyUrl && <div>Spotify: <a href={data.spotifyUrl} target="_blank" className="text-accent hover:underline">открыть</a></div>}
           <div>Explicit (маты): {data.explicit ? "Да" : "Нет"}</div>
+          <div>Комиссия: {data.commission ?? 0}%</div>
+          <div>Дистрибьютор: {data.label || "VYRAL RECORDS"}</div>
+          {data.spotifyTrackId && (
+            <div>
+              <a href={`https://open.spotify.com/track/${data.spotifyTrackId}`} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+                Открыть трек на Spotify
+              </a>
+            </div>
+          )}
+          {data.spotifyUrl && (
+            <div>
+              <a href={data.spotifyUrl} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+                Профиль артиста в Spotify
+              </a>
+            </div>
+          )}
           <div>
             Статус:{" "}
             <span className={`status-badge status-${data.status === "pending" ? "pending" : data.status === "approved" ? "approved" : data.status === "revision" ? "revision" : "rejected"}`}>
