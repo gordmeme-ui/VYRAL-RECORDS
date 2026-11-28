@@ -38,6 +38,15 @@ function genUpc() {
   return `${base}${upcCheckDigit(base)}`;
 }
 
+function normalizeSpotifyTrackId(value?: string | null) {
+  const v = (value || "").trim();
+  if (!v) return null;
+  if (/^https?:\/\//i.test(v)) {
+    return v.match(/open\.spotify\.com\/track\/([A-Za-z0-9]+)/i)?.[1] || null;
+  }
+  return /^[A-Za-z0-9]+$/.test(v) ? v : null;
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -65,7 +74,7 @@ export async function POST(req: NextRequest) {
         telegram: data.telegram,
         email: data.email,
         spotifyUrl: data.spotifyUrl || null,
-        spotifyTrackId: data.spotifyTrackId || null,
+        spotifyTrackId: normalizeSpotifyTrackId(data.spotifyTrackId),
         releaseDate: data.releaseDate ? new Date(data.releaseDate) : null,
         explicit: data.explicit ?? false,
         rightsConfirmed: data.rightsConfirmed,
