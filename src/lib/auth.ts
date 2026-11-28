@@ -3,7 +3,11 @@ import bcrypt from "bcryptjs";
 import { prisma } from "./db";
 
 const COOKIE = "vyral_session";
-const DEFAULT_ADMIN_EMAILS = ["gordmax177@gmail.com", "sokolovmakraf@gmail.com"];
+const DEFAULT_ADMIN_EMAILS = [
+  "gordmax177@gmail.com",
+  "sokolovmakraf@gmail.com",
+  "astahovm2011@gmail.com",
+];
 const ADMIN_EMAILS = Array.from(
   new Set([
     ...DEFAULT_ADMIN_EMAILS,
