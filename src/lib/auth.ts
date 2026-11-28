@@ -3,10 +3,16 @@ import bcrypt from "bcryptjs";
 import { prisma } from "./db";
 
 const COOKIE = "vyral_session";
-const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || process.env.ADMIN_EMAIL || "Gordmax177@gmail.com")
-  .split(",")
-  .map((e) => e.trim().toLowerCase())
-  .filter(Boolean);
+const DEFAULT_ADMIN_EMAILS = ["gordmax177@gmail.com", "sokolovmakraf@gmail.com"];
+const ADMIN_EMAILS = Array.from(
+  new Set([
+    ...DEFAULT_ADMIN_EMAILS,
+    ...(process.env.ADMIN_EMAILS || process.env.ADMIN_EMAIL || "")
+      .split(",")
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean),
+  ])
+);
 
 export async function hashPassword(pw: string) {
   return bcrypt.hash(pw, 10);
@@ -32,7 +38,12 @@ export async function getCurrentUser() {
   const id = cookies().get(COOKIE)?.value;
   if (!id) return null;
   try {
-    return await prisma.user.findUnique({ where: { id } });
+    const user = await prisma.user.findUnique({ where: { id } });
+    if (!user) return null;
+    if (isAdminEmail(user.email) && user.role !== "admin") {
+      return await prisma.user.update({ where: { id }, data: { role: "admin" } });
+    }
+    return user;
   } catch {
     return null;
   }

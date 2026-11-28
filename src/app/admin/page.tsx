@@ -59,7 +59,7 @@ export default function AdminPage() {
   async function loadMe() {
     const res = await fetch("/api/auth/me");
     const j = await res.json();
-    if (j.user && j.user.email.toLowerCase() === "gordmax177@gmail.com") {
+    if (j.isAdmin === true) {
       setUser(j.user);
       setAuthed(true);
       loadReleases();
