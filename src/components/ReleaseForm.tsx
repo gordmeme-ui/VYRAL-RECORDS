@@ -8,6 +8,15 @@ const GENRES = [
   "Aggressive Phonk",
   "Chill Phonk",
   "Funk Automotivo",
+  "House",
+  "Techno",
+  "EDM",
+  "Drum & Bass",
+  "Trap",
+  "Hip-Hop",
+  "Pop",
+  "Synthwave",
+  "Hyperpop",
   "Другой жанр",
 ];
 
